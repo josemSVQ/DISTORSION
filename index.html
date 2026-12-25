@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#dc2626">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DISTORSIÓN">
+  <title>DISTORSIÓN — Quiz de Rock &amp; Metal</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css?v=0.1.0">
+</head>
+<body>
+  <!-- Cabecera fija -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <img src="./icon.svg" alt="DISTORSIÓN" class="brand-logo" width="34" height="34">
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1>DISTORSIÓN</h1>
+            <span class="version-badge">v0.1.0</span>
+          </div>
+          <span class="brand-sub">ROCK &amp; METAL QUIZ</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="streak-pill" title="Tu mejor racha actual">
+          <span aria-hidden="true">🔥</span>
+          <span id="header-streak" class="num">0</span>
+        </div>
+        <button type="button" id="btn-reload" class="icon-btn" title="Recarga limpia" aria-label="Recarga limpia">🔄</button>
+        <button type="button" id="btn-theme" class="icon-btn" title="Cambiar tema" aria-label="Cambiar tema">☀️</button>
+        <button type="button" id="btn-settings" class="icon-btn" title="Ajustes y copia de seguridad" aria-label="Ajustes">⚙️</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="app-main">
+    <!-- ==================== PESTAÑA 1: JUGAR ==================== -->
+    <section id="view-jugar" class="view active" aria-label="Jugar">
+      <!-- Menú de selección -->
+      <div id="play-menu">
+        <!-- Tarjeta Modo Festival -->
+        <article class="card hero-festival">
+          <div class="hero-badge">⚡ MODO PRINCIPAL · 3 VIDAS</div>
+          <h2>MODO FESTIVAL</h2>
+          <p class="hero-desc">
+            Mezcla brutal de los 8 subgéneros: <strong>Vinilo Real</strong> (audio original),
+            <strong>Riff al Desnudo</strong> (guitarra distorsionada offline), Intruso, Línea Temporal y Trivial.
+          </p>
+          <div class="hero-stats">
+            <div class="mini-stat">
+              <span class="mini-label">RÉCORD FESTIVAL</span>
+              <span id="festival-best" class="mini-val num">0 pts</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-label">AUDIO</span>
+              <span id="audio-mode-pill" class="mini-val">Híbrido 🎸</span>
+            </div>
+          </div>
+          <button type="button" id="btn-start-festival" class="btn btn-primary btn-lg btn-block">
+            🤘 ENTRAR AL ESCENARIO
+          </button>
+        </article>
+
+        <!-- Selector por subgénero -->
+        <div class="section-head">
+          <h3>ENTRENAR POR SUBGÉNERO</h3>
+          <span class="section-hint">8 rondas · Sube tu ADN</span>
+        </div>
+        <div id="genre-grid" class="genre-grid">
+          <!-- Se rellena desde app.js -->
+        </div>
+      </div>
+
+      <!-- Arena de partida activa (oculta hasta pulsar Jugar) -->
+      <div id="game-arena" class="game-arena hidden">
+        <div class="hud-bar">
+          <div class="hud-left">
+            <span id="hud-mode" class="pill pill-red">FESTIVAL</span>
+            <span id="hud-round" class="pill pill-dark num">1 / 10</span>
+          </div>
+          <div class="hud-right">
+            <span id="hud-lives" class="hud-lives" aria-label="Vidas">❤️❤️❤️</span>
+            <span id="hud-combo" class="pill pill-amber num">x1</span>
+            <span id="hud-score" class="hud-score num">0</span>
+          </div>
+        </div>
+
+        <!-- Barra de tiempo -->
+        <div class="timer-track" aria-hidden="true">
+          <div id="timer-fill" class="timer-fill"></div>
+        </div>
+
+        <!-- Tarjeta de pregunta -->
+        <article class="card question-card">
+          <div class="q-meta">
+            <span id="q-type-badge" class="q-type-badge">💿 VINILO REAL</span>
+            <span id="q-genre-badge" class="q-genre-badge">Heavy Metal</span>
+          </div>
+
+          <!-- Escenario de audio (solo visible en rondas de sonido) -->
+          <div id="audio-stage" class="audio-stage hidden">
+            <div class="vinyl-wrap">
+              <div id="vinyl-disc" class="vinyl-disc">
+                <div class="vinyl-label">
+                  <span id="vinyl-icon">🎸</span>
+                </div>
+              </div>
+              <div id="eq-bars" class="eq-bars" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+            <div class="audio-controls">
+              <button type="button" id="btn-replay-audio" class="btn btn-amp">
+                ▶ ESCUCHAR DE NUEVO
+              </button>
+              <span id="audio-status" class="audio-status">Preparando amplificador...</span>
+            </div>
+          </div>
+
+          <h2 id="q-text" class="q-text">Cargando pregunta...</h2>
+          <p id="q-subtext" class="q-subtext hidden"></p>
+
+          <!-- Opciones de respuesta -->
+          <div id="options-list" class="options-list">
+            <!-- 4 botones generados desde app.js -->
+          </div>
+
+          <!-- Feedback tras responder -->
+          <div id="feedback-box" class="feedback-box hidden">
+            <div id="feedback-title" class="feedback-title"></div>
+            <p id="feedback-detail" class="feedback-detail"></p>
+            <pre id="feedback-tab" class="feedback-tab hidden"></pre>
+            <button type="button" id="btn-next-round" class="btn btn-primary btn-block">
+              SIGUIENTE RONDA →
+            </button>
+          </div>
+        </article>
+
+        <div class="arena-footer">
+          <button type="button" id="btn-quit-game" class="btn btn-ghost btn-sm">
+            ← Salir de la partida
+          </button>
+        </div>
+      </div>
+
+      <!-- Pantalla de resultados al terminar partida -->
+      <div id="game-results" class="card results-card hidden">
+        <div id="res-badge" class="hero-badge">🔥 CONCIERTO TERMINADO</div>
+        <h2 id="res-title">¡BRUTAL!</h2>
+        <p id="res-subtitle" class="hero-desc"></p>
+
+        <div class="results-grid">
+          <div class="res-box">
+            <span class="mini-label">PUNTOS</span>
+            <strong id="res-score" class="num">0</strong>
+          </div>
+          <div class="res-box">
+            <span class="mini-label">ACIERTOS</span>
+            <strong id="res-accuracy" class="num">0 / 0</strong>
+          </div>
+          <div class="res-box">
+            <span class="mini-label">MEJOR RACHA</span>
+            <strong id="res-streak" class="num">0</strong>
+          </div>
+        </div>
+
+        <div id="res-daily-share" class="daily-share-box hidden">
+          <pre id="res-emoji-grid" class="emoji-grid"></pre>
+          <button type="button" id="btn-copy-daily-res" class="btn btn-amp btn-block">
+            📋 COPIAR RESULTADO PARA WHATSAPP
+          </button>
+        </div>
+
+        <div class="results-actions">
+          <button type="button" id="btn-play-again" class="btn btn-primary btn-block">
+            🤘 JUGAR OTRA VEZ
+          </button>
+          <button type="button" id="btn-back-menu" class="btn btn-ghost btn-block">
+            VOLVER AL MENÚ
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 2: RETO DIARIO ==================== -->
+    <section id="view-diario" class="view" aria-label="Reto Diario">
+      <article class="card daily-card">
+        <div class="hero-badge">📅 MISMO RETO PARA TODO EL MUNDO</div>
+        <h2>RETO DIARIO</h2>
+        <p id="daily-date-label" class="daily-date">Hoy</p>
+        <p class="hero-desc">
+          10 rondas fijas generadas para la fecha de hoy. Compite contra ti mismo y comparte tu parrilla de aciertos por WhatsApp.
+        </p>
+
+        <div id="daily-pending-box">
+          <button type="button" id="btn-start-daily" class="btn btn-primary btn-lg btn-block">
+            ⚡ EMPEZAR RETO DE HOY
+          </button>
+        </div>
+
+        <div id="daily-done-box" class="hidden">
+          <div class="daily-done-banner">✅ RETO DE HOY COMPLETADO</div>
+          <div class="results-grid">
+            <div class="res-box">
+              <span class="mini-label">PUNTOS</span>
+              <strong id="daily-done-score" class="num">0</strong>
+            </div>
+            <div class="res-box">
+              <span class="mini-label">ACIERTOS</span>
+              <strong id="daily-done-acc" class="num">0/10</strong>
+            </div>
+            <div class="res-box">
+              <span class="mini-label">RACHA DIARIA</span>
+              <strong id="daily-done-streak" class="num">1</strong>
+            </div>
+          </div>
+          <pre id="daily-done-grid" class="emoji-grid"></pre>
+          <button type="button" id="btn-copy-daily" class="btn btn-amp btn-block">
+            📋 COPIAR PARA WHATSAPP
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== PESTAÑA 3: DUELO ==================== -->
+    <section id="view-duelo" class="view" aria-label="Duelo">
+      <!-- Configuración del Duelo -->
+      <article id="duel-setup" class="card">
+        <div class="hero-badge">⚔️ PASA EL MÓVIL · 2 JUGADORES</div>
+        <h2>DUELO DE RIFFS</h2>
+        <p class="hero-desc">
+          Un solo teléfono, dos rivales. En cada turno eliges el <strong>subgénero trampa</strong> que tendrá que superar tu oponente.
+        </p>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>Jugador 1</span>
+            <input type="text" id="duel-p1-name" maxlength="18" value="Jugador 1" placeholder="Nombre J1">
+          </label>
+          <label class="field">
+            <span>Jugador 2</span>
+            <input type="text" id="duel-p2-name" maxlength="18" value="Jugador 2" placeholder="Nombre J2">
+          </label>
+          <label class="field">
+            <span>Rondas por jugador</span>
+            <select id="duel-rounds-select">
+              <option value="3" selected>3 rondas cada uno (Rápido)</option>
+              <option value="5">5 rondas cada uno (Concierto)</option>
+            </select>
+          </label>
+        </div>
+
+        <button type="button" id="btn-start-duel" class="btn btn-primary btn-lg btn-block">
+          ⚔️ EMPEZAR DUELO
+        </button>
+      </article>
+
+      <!-- Pantalla intermedia de turno / elegir género trampa -->
+      <article id="duel-turn" class="card hidden">
+        <div class="duel-scoreboard">
+          <div class="duel-p-box">
+            <span id="duel-sb-p1-name">J1</span>
+            <strong id="duel-sb-p1-score" class="num">0</strong>
+          </div>
+          <span class="duel-vs">VS</span>
+          <div class="duel-p-box">
+            <span id="duel-sb-p2-name">J2</span>
+            <strong id="duel-sb-p2-score" class="num">0</strong>
+          </div>
+        </div>
+
+        <div class="duel-prompt">
+          <span id="duel-round-badge" class="pill pill-red">RONDA 1</span>
+          <h3 id="duel-turn-title">Elige el subgénero trampa</h3>
+          <p id="duel-turn-desc" class="hero-desc"></p>
+        </div>
+
+        <div id="duel-genre-picker" class="duel-genre-picker">
+          <!-- Botones de los 8 subgéneros -->
+        </div>
+
+        <button type="button" id="btn-duel-cancel" class="btn btn-ghost btn-sm btn-block">
+          Cancelar duelo
+        </button>
+      </article>
+
+      <!-- Ganador del Duelo -->
+      <article id="duel-winner" class="card results-card hidden">
+        <div class="hero-badge">🏆 FIN DEL DUELO</div>
+        <h2 id="duel-winner-title">¡GANADOR!</h2>
+        <p id="duel-winner-sub" class="hero-desc"></p>
+        <div class="duel-scoreboard">
+          <div class="duel-p-box">
+            <span id="duel-end-p1-name">J1</span>
+            <strong id="duel-end-p1-score" class="num">0</strong>
+          </div>
+          <span class="duel-vs">VS</span>
+          <div class="duel-p-box">
+            <span id="duel-end-p2-name">J2</span>
+            <strong id="duel-end-p2-score" class="num">0</strong>
+          </div>
+        </div>
+        <button type="button" id="btn-duel-rematch" class="btn btn-primary btn-block">
+          ⚔️ REVANCHA
+        </button>
+      </article>
+    </section>
+
+    <!-- ==================== PESTAÑA 4: ADN ROCKERO ==================== -->
+    <section id="view-adn" class="view" aria-label="ADN Rockero">
+      <article class="card adn-hero">
+        <div class="adn-rank-row">
+          <div>
+            <span class="mini-label">TU RANGO ACTUAL</span>
+            <h2 id="adn-rank-name">CURIOSO</h2>
+            <p id="adn-title-text" class="adn-title">Aún afinando la guitarra</p>
+          </div>
+          <div class="adn-level-badge">
+            <span id="adn-global-pct" class="num">0%</span>
+            <small>DOMINIO</small>
+          </div>
+        </div>
+
+        <div class="results-grid">
+          <div class="res-box">
+            <span class="mini-label">PARTIDAS</span>
+            <strong id="adn-games" class="num">0</strong>
+          </div>
+          <div class="res-box">
+            <span class="mini-label">PRECISIÓN</span>
+            <strong id="adn-acc" class="num">0%</strong>
+          </div>
+          <div class="res-box">
+            <span class="mini-label">MEJOR RACHA</span>
+            <strong id="adn-best-streak" class="num">0</strong>
+          </div>
+        </div>
+
+        <button type="button" id="btn-share-adn" class="btn btn-amp btn-block">
+          📋 COMPARTIR MI ADN ROCKERO
+        </button>
+      </article>
+
+      <article class="card">
+        <div class="section-head">
+          <h3>MAPA POR SUBGÉNERO</h3>
+          <span class="section-hint">Aciertos / Dominio</span>
+        </div>
+        <div id="adn-bars" class="adn-bars">
+          <!-- 8 barras generadas desde app.js -->
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Barra de navegación inferior (4 pestañas) -->
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <button type="button" class="nav-btn active" data-view="jugar">
+      <span class="nav-ico" aria-hidden="true">🎸</span>
+      <span class="nav-lbl">Jugar</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="diario">
+      <span class="nav-ico" aria-hidden="true">📅</span>
+      <span class="nav-lbl">Diario</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="duelo">
+      <span class="nav-ico" aria-hidden="true">⚔️</span>
+      <span class="nav-lbl">Duelo</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="adn">
+      <span class="nav-ico" aria-hidden="true">🧬</span>
+      <span class="nav-lbl">ADN</span>
+    </button>
+  </nav>
+
+  <!-- Modal de Ajustes, Backup y Limpieza Selectiva -->
+  <div id="modal-ajustes" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-ajustes-title">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modal-ajustes-title">⚙️ AJUSTES DE DISTORSIÓN</h3>
+        <button type="button" id="btn-close-settings" class="icon-btn" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Modo de audio -->
+        <div class="settings-block">
+          <h4>🔊 Motor de audio</h4>
+          <p class="settings-hint">
+            En <strong>Híbrido</strong> mezcla audio original de estudio (requiere internet) con riffs distorsionados sintetizados. En <strong>Offline</strong> usa solo guitarra distorsionada sintetizada.
+          </p>
+          <select id="select-audio-mode">
+            <option value="hybrid">Híbrido (Vinilo Real + Riffs Offline)</option>
+            <option value="offline">Solo Offline (Riffs distorsionados)</option>
+          </select>
+        </div>
+
+        <!-- Copia de seguridad -->
+        <div class="settings-block">
+          <h4>💾 Copia de seguridad (.json)</h4>
+          <div class="settings-row">
+            <button type="button" id="btn-export-json" class="btn btn-amp">⬇ Descargar backup</button>
+            <label class="btn btn-ghost file-btn">
+              ⬆ Restaurar
+              <input type="file" id="input-import-json" accept="application/json" hidden>
+            </label>
+          </div>
+        </div>
+
+        <!-- Limpieza selectiva -->
+        <div class="settings-block danger-block">
+          <h4>🧹 Limpieza selectiva</h4>
+          <p class="settings-hint">Marca qué quieres reiniciar y escribe <strong>LIMPIAR</strong> para confirmar.</p>
+          <label class="check-row">
+            <input type="checkbox" id="chk-clean-adn">
+            <span>Reiniciar Mapa de ADN y estadísticas</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="chk-clean-daily">
+            <span>Borrar historial del Reto Diario</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="chk-clean-records">
+            <span>Borrar récord de Modo Festival</span>
+          </label>
+          <input type="text" id="input-clean-confirm" placeholder="Escribe LIMPIAR para confirmar" autocomplete="off">
+          <button type="button" id="btn-run-clean" class="btn btn-danger btn-block">
+            EJECUTAR LIMPIEZA
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aviso flotante (Toast) -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./app.js?v=0.1.0"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "DISTORSIÓN — Quiz de Rock & Metal",
+  "short_name": "DISTORSIÓN",
+  "description": "Quiz musical de Rock y Metal con audio real, riffs distorsionados offline, Reto Diario, Duelo y Mapa de ADN Rockero.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#09090b",
+  "theme_color": "#dc2626",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
