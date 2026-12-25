@@ -1,13 +1,14 @@
 /* ==========================================================================
-   DISTORSIÓN v0.1.0 — Quiz de Rock & Metal
+   DISTORSIÓN v0.3.0 — Quiz de Rock & Metal
    Motor híbrido (Vinilo Real vía JSONP + Riffs Distorsionados Offline)
+   + Cargador de catálogo externo catalog.json (1.000+ entradas)
    100 % independiente · Prefijo localStorage: distorsion_*
    ========================================================================== */
 
 (() => {
   "use strict";
 
-  const APP_VERSION = "v0.1.0";
+  const APP_VERSION = "v0.3.0";
   const STORAGE_KEY = "distorsion_state_v1";
   const THEME_KEY = "distorsion_theme";
 
@@ -26,131 +27,169 @@
 
   const GENRE_MAP = Object.fromEntries(GENRES.map((g) => [g.id, g]));
 
-  /* ==================== 2. CATÁLOGO DE +100 HIMNOS ==================== */
+  /* ==================== 2. CATÁLOGO BASE + CARGADOR 1.000 ==================== */
 
-  const SONGS = [
+  const BASE_SONGS = [
     // Classic & Blues Rock
-    { id: "c1",  g: "classic", band: "Led Zeppelin", title: "Whole Lotta Love", year: 1969, album: "Led Zeppelin II" },
-    { id: "c2",  g: "classic", band: "Led Zeppelin", title: "Stairway to Heaven", year: 1971, album: "Led Zeppelin IV" },
-    { id: "c3",  g: "classic", band: "Jimi Hendrix", title: "Purple Haze", year: 1967, album: "Are You Experienced" },
-    { id: "c4",  g: "classic", band: "Jimi Hendrix", title: "Voodoo Child", year: 1968, album: "Electric Ladyland" },
-    { id: "c5",  g: "classic", band: "The Rolling Stones", title: "Satisfaction", year: 1965, album: "Out of Our Heads" },
-    { id: "c6",  g: "classic", band: "The Rolling Stones", title: "Paint It Black", year: 1966, album: "Aftermath" },
-    { id: "c7",  g: "classic", band: "Pink Floyd", title: "Money", year: 1973, album: "The Dark Side of the Moon" },
-    { id: "c8",  g: "classic", band: "Pink Floyd", title: "Comfortably Numb", year: 1979, album: "The Wall" },
-    { id: "c9",  g: "classic", band: "Dire Straits", title: "Sultans of Swing", year: 1978, album: "Dire Straits" },
-    { id: "c10", g: "classic", band: "Cream", title: "Sunshine of Your Love", year: 1967, album: "Disraeli Gears" },
-    { id: "c11", g: "classic", band: "The Doors", title: "Light My Fire", year: 1967, album: "The Doors" },
-    { id: "c12", g: "classic", band: "Lynyrd Skynyrd", title: "Sweet Home Alabama", year: 1974, album: "Second Helping" },
-    { id: "c13", g: "classic", band: "Fleetwood Mac", title: "The Chain", year: 1977, album: "Rumours" },
+    { id: "c1",  g: "classic", band: "Led Zeppelin", title: "Whole Lotta Love", year: 1969, album: "Led Zeppelin II", tier: 1 },
+    { id: "c2",  g: "classic", band: "Led Zeppelin", title: "Stairway to Heaven", year: 1971, album: "Led Zeppelin IV", tier: 1 },
+    { id: "c3",  g: "classic", band: "Jimi Hendrix", title: "Purple Haze", year: 1967, album: "Are You Experienced", tier: 1 },
+    { id: "c4",  g: "classic", band: "Jimi Hendrix", title: "Voodoo Child", year: 1968, album: "Electric Ladyland", tier: 1 },
+    { id: "c5",  g: "classic", band: "The Rolling Stones", title: "Satisfaction", year: 1965, album: "Out of Our Heads", tier: 1 },
+    { id: "c6",  g: "classic", band: "The Rolling Stones", title: "Paint It Black", year: 1966, album: "Aftermath", tier: 1 },
+    { id: "c7",  g: "classic", band: "Pink Floyd", title: "Money", year: 1973, album: "The Dark Side of the Moon", tier: 1 },
+    { id: "c8",  g: "classic", band: "Pink Floyd", title: "Comfortably Numb", year: 1979, album: "The Wall", tier: 1 },
+    { id: "c9",  g: "classic", band: "Dire Straits", title: "Sultans of Swing", year: 1978, album: "Dire Straits", tier: 1 },
+    { id: "c10", g: "classic", band: "Cream", title: "Sunshine of Your Love", year: 1967, album: "Disraeli Gears", tier: 1 },
+    { id: "c11", g: "classic", band: "The Doors", title: "Light My Fire", year: 1967, album: "The Doors", tier: 1 },
+    { id: "c12", g: "classic", band: "Lynyrd Skynyrd", title: "Sweet Home Alabama", year: 1974, album: "Second Helping", tier: 1 },
+    { id: "c13", g: "classic", band: "Fleetwood Mac", title: "The Chain", year: 1977, album: "Rumours", tier: 1 },
 
     // Hard Rock & Glam
-    { id: "h1",  g: "hard", band: "AC/DC", title: "Back in Black", year: 1980, album: "Back in Black" },
-    { id: "h2",  g: "hard", band: "AC/DC", title: "Highway to Hell", year: 1979, album: "Highway to Hell" },
-    { id: "h3",  g: "hard", band: "Deep Purple", title: "Smoke on the Water", year: 1972, album: "Machine Head" },
-    { id: "h4",  g: "hard", band: "Deep Purple", title: "Highway Star", year: 1972, album: "Machine Head" },
-    { id: "h5",  g: "hard", band: "Guns N' Roses", title: "Sweet Child O' Mine", year: 1987, album: "Appetite for Destruction" },
-    { id: "h6",  g: "hard", band: "Guns N' Roses", title: "Welcome to the Jungle", year: 1987, album: "Appetite for Destruction" },
-    { id: "h7",  g: "hard", band: "Van Halen", title: "Runnin' with the Devil", year: 1978, album: "Van Halen" },
-    { id: "h8",  g: "hard", band: "Van Halen", title: "Jump", year: 1984, album: "1984" },
-    { id: "h9",  g: "hard", band: "Queen", title: "Bohemian Rhapsody", year: 1975, album: "A Night at the Opera" },
-    { id: "h10", g: "hard", band: "Aerosmith", title: "Walk This Way", year: 1975, album: "Toys in the Attic" },
-    { id: "h11", g: "hard", band: "Bon Jovi", title: "Livin' on a Prayer", year: 1986, album: "Slippery When Wet" },
-    { id: "h12", g: "hard", band: "KISS", title: "Rock and Roll All Nite", year: 1975, album: "Dressed to Kill" },
-    { id: "h13", g: "hard", band: "Mötley Crüe", title: "Kickstart My Heart", year: 1989, album: "Dr. Feelgood" },
+    { id: "h1",  g: "hard", band: "AC/DC", title: "Back in Black", year: 1980, album: "Back in Black", tier: 1 },
+    { id: "h2",  g: "hard", band: "AC/DC", title: "Highway to Hell", year: 1979, album: "Highway to Hell", tier: 1 },
+    { id: "h3",  g: "hard", band: "Deep Purple", title: "Smoke on the Water", year: 1972, album: "Machine Head", tier: 1 },
+    { id: "h4",  g: "hard", band: "Deep Purple", title: "Highway Star", year: 1972, album: "Machine Head", tier: 1 },
+    { id: "h5",  g: "hard", band: "Guns N' Roses", title: "Sweet Child O' Mine", year: 1987, album: "Appetite for Destruction", tier: 1 },
+    { id: "h6",  g: "hard", band: "Guns N' Roses", title: "Welcome to the Jungle", year: 1987, album: "Appetite for Destruction", tier: 1 },
+    { id: "h7",  g: "hard", band: "Van Halen", title: "Runnin' with the Devil", year: 1978, album: "Van Halen", tier: 1 },
+    { id: "h8",  g: "hard", band: "Van Halen", title: "Jump", year: 1984, album: "1984", tier: 1 },
+    { id: "h9",  g: "hard", band: "Queen", title: "Bohemian Rhapsody", year: 1975, album: "A Night at the Opera", tier: 1 },
+    { id: "h10", g: "hard", band: "Aerosmith", title: "Walk This Way", year: 1975, album: "Toys in the Attic", tier: 1 },
+    { id: "h11", g: "hard", band: "Bon Jovi", title: "Livin' on a Prayer", year: 1986, album: "Slippery When Wet", tier: 1 },
+    { id: "h12", g: "hard", band: "KISS", title: "Rock and Roll All Nite", year: 1975, album: "Dressed to Kill", tier: 1 },
+    { id: "h13", g: "hard", band: "Mötley Crüe", title: "Kickstart My Heart", year: 1989, album: "Dr. Feelgood", tier: 1 },
 
     // Heavy & Power Metal
-    { id: "m1",  g: "heavy", band: "Black Sabbath", title: "Iron Man", year: 1970, album: "Paranoid" },
-    { id: "m2",  g: "heavy", band: "Black Sabbath", title: "Paranoid", year: 1970, album: "Paranoid" },
-    { id: "m3",  g: "heavy", band: "Iron Maiden", title: "The Trooper", year: 1983, album: "Piece of Mind" },
-    { id: "m4",  g: "heavy", band: "Iron Maiden", title: "Fear of the Dark", year: 1992, album: "Fear of the Dark" },
-    { id: "m5",  g: "heavy", band: "Judas Priest", title: "Breaking the Law", year: 1980, album: "British Steel" },
-    { id: "m6",  g: "heavy", band: "Judas Priest", title: "Painkiller", year: 1990, album: "Painkiller" },
-    { id: "m7",  g: "heavy", band: "Dio", title: "Holy Diver", year: 1983, album: "Holy Diver" },
-    { id: "m8",  g: "heavy", band: "Ozzy Osbourne", title: "Crazy Train", year: 1980, album: "Blizzard of Ozz" },
-    { id: "m9",  g: "heavy", band: "Motörhead", title: "Ace of Spades", year: 1980, album: "Ace of Spades" },
-    { id: "m10", g: "heavy", band: "Helloween", title: "I Want Out", year: 1988, album: "Keeper of the Seven Keys Pt. II" },
-    { id: "m11", g: "heavy", band: "Blind Guardian", title: "Mirror Mirror", year: 1998, album: "Nightfall in Middle-Earth" },
-    { id: "m12", g: "heavy", band: "Rainbow", title: "Stargazer", year: 1976, album: "Rising" },
-    { id: "m13", g: "heavy", band: "Accept", title: "Balls to the Wall", year: 1983, album: "Balls to the Wall" },
+    { id: "m1",  g: "heavy", band: "Black Sabbath", title: "Iron Man", year: 1970, album: "Paranoid", tier: 1 },
+    { id: "m2",  g: "heavy", band: "Black Sabbath", title: "Paranoid", year: 1970, album: "Paranoid", tier: 1 },
+    { id: "m3",  g: "heavy", band: "Iron Maiden", title: "The Trooper", year: 1983, album: "Piece of Mind", tier: 1 },
+    { id: "m4",  g: "heavy", band: "Iron Maiden", title: "Fear of the Dark", year: 1992, album: "Fear of the Dark", tier: 1 },
+    { id: "m5",  g: "heavy", band: "Judas Priest", title: "Breaking the Law", year: 1980, album: "British Steel", tier: 1 },
+    { id: "m6",  g: "heavy", band: "Judas Priest", title: "Painkiller", year: 1990, album: "Painkiller", tier: 1 },
+    { id: "m7",  g: "heavy", band: "Dio", title: "Holy Diver", year: 1983, album: "Holy Diver", tier: 1 },
+    { id: "m8",  g: "heavy", band: "Ozzy Osbourne", title: "Crazy Train", year: 1980, album: "Blizzard of Ozz", tier: 1 },
+    { id: "m9",  g: "heavy", band: "Motörhead", title: "Ace of Spades", year: 1980, album: "Ace of Spades", tier: 1 },
+    { id: "m10", g: "heavy", band: "Helloween", title: "I Want Out", year: 1988, album: "Keeper of the Seven Keys Pt. II", tier: 1 },
+    { id: "m11", g: "heavy", band: "Blind Guardian", title: "Mirror Mirror", year: 1998, album: "Nightfall in Middle-Earth", tier: 1 },
+    { id: "m12", g: "heavy", band: "Rainbow", title: "Stargazer", year: 1976, album: "Rising", tier: 1 },
+    { id: "m13", g: "heavy", band: "Accept", title: "Balls to the Wall", year: 1983, album: "Balls to the Wall", tier: 1 },
 
     // Thrash & Metal Extremo
-    { id: "t1",  g: "thrash", band: "Metallica", title: "Master of Puppets", year: 1986, album: "Master of Puppets" },
-    { id: "t2",  g: "thrash", band: "Metallica", title: "Enter Sandman", year: 1991, album: "Metallica (Black Album)" },
-    { id: "t3",  g: "thrash", band: "Megadeth", title: "Symphony of Destruction", year: 1992, album: "Countdown to Extinction" },
-    { id: "t4",  g: "thrash", band: "Megadeth", title: "Holy Wars", year: 1990, album: "Rust in Peace" },
-    { id: "t5",  g: "thrash", band: "Slayer", title: "Raining Blood", year: 1986, album: "Reign in Blood" },
-    { id: "t6",  g: "thrash", band: "Slayer", title: "Angel of Death", year: 1986, album: "Reign in Blood" },
-    { id: "t7",  g: "thrash", band: "Anthrax", title: "Madhouse", year: 1985, album: "Spreading the Disease" },
-    { id: "t8",  g: "thrash", band: "Pantera", title: "Walk", year: 1992, album: "Vulgar Display of Power" },
-    { id: "t9",  g: "thrash", band: "Pantera", title: "Cowboys from Hell", year: 1990, album: "Cowboys from Hell" },
-    { id: "t10", g: "thrash", band: "Sepultura", title: "Roots Bloody Roots", year: 1996, album: "Roots" },
-    { id: "t11", g: "thrash", band: "Death", title: "Crystal Mountain", year: 1995, album: "Symbolic" },
-    { id: "t12", g: "thrash", band: "Gojira", title: "Stranded", year: 2016, album: "Magma" },
-    { id: "t13", g: "thrash", band: "Testament", title: "Practice What You Preach", year: 1989, album: "Practice What You Preach" },
+    { id: "t1",  g: "thrash", band: "Metallica", title: "Master of Puppets", year: 1986, album: "Master of Puppets", tier: 1 },
+    { id: "t2",  g: "thrash", band: "Metallica", title: "Enter Sandman", year: 1991, album: "Metallica (Black Album)", tier: 1 },
+    { id: "t3",  g: "thrash", band: "Megadeth", title: "Symphony of Destruction", year: 1992, album: "Countdown to Extinction", tier: 1 },
+    { id: "t4",  g: "thrash", band: "Megadeth", title: "Holy Wars", year: 1990, album: "Rust in Peace", tier: 1 },
+    { id: "t5",  g: "thrash", band: "Slayer", title: "Raining Blood", year: 1986, album: "Reign in Blood", tier: 1 },
+    { id: "t6",  g: "thrash", band: "Slayer", title: "Angel of Death", year: 1986, album: "Reign in Blood", tier: 1 },
+    { id: "t7",  g: "thrash", band: "Anthrax", title: "Madhouse", year: 1985, album: "Spreading the Disease", tier: 1 },
+    { id: "t8",  g: "thrash", band: "Pantera", title: "Walk", year: 1992, album: "Vulgar Display of Power", tier: 1 },
+    { id: "t9",  g: "thrash", band: "Pantera", title: "Cowboys from Hell", year: 1990, album: "Cowboys from Hell", tier: 1 },
+    { id: "t10", g: "thrash", band: "Sepultura", title: "Roots Bloody Roots", year: 1996, album: "Roots", tier: 1 },
+    { id: "t11", g: "thrash", band: "Death", title: "Crystal Mountain", year: 1995, album: "Symbolic", tier: 1 },
+    { id: "t12", g: "thrash", band: "Gojira", title: "Stranded", year: 2016, album: "Magma", tier: 1 },
+    { id: "t13", g: "thrash", band: "Testament", title: "Practice What You Preach", year: 1989, album: "Practice What You Preach", tier: 1 },
 
     // Punk, Post-Punk & New Wave
-    { id: "p1",  g: "punk", band: "Ramones", title: "Blitzkrieg Bop", year: 1976, album: "Ramones" },
-    { id: "p2",  g: "punk", band: "The Clash", title: "London Calling", year: 1979, album: "London Calling" },
-    { id: "p3",  g: "punk", band: "The Clash", title: "Should I Stay or Should I Go", year: 1982, album: "Combat Rock" },
-    { id: "p4",  g: "punk", band: "Sex Pistols", title: "Anarchy in the U.K.", year: 1977, album: "Never Mind the Bollocks" },
-    { id: "p5",  g: "punk", band: "Joy Division", title: "Love Will Tear Us Apart", year: 1980, album: "Single" },
-    { id: "p6",  g: "punk", band: "The Cure", title: "Boys Don't Cry", year: 1979, album: "Three Imaginary Boys" },
-    { id: "p7",  g: "punk", band: "Green Day", title: "Basket Case", year: 1994, album: "Dookie" },
-    { id: "p8",  g: "punk", band: "The Offspring", title: "Self Esteem", year: 1994, album: "Smash" },
-    { id: "p9",  g: "punk", band: "Bad Religion", title: "American Jesus", year: 1993, album: "Recipe for Hate" },
-    { id: "p10", g: "punk", band: "Misfits", title: "Last Caress", year: 1980, album: "Beware" },
-    { id: "p11", g: "punk", band: "Dead Kennedys", title: "Holiday in Cambodia", year: 1980, album: "Fresh Fruit for Rotting Vegetables" },
-    { id: "p12", g: "punk", band: "Iggy and the Stooges", title: "Search and Destroy", year: 1973, album: "Raw Power" },
-    { id: "p13", g: "punk", band: "Blink-182", title: "All the Small Things", year: 1999, album: "Enema of the State" },
+    { id: "p1",  g: "punk", band: "Ramones", title: "Blitzkrieg Bop", year: 1976, album: "Ramones", tier: 1 },
+    { id: "p2",  g: "punk", band: "The Clash", title: "London Calling", year: 1979, album: "London Calling", tier: 1 },
+    { id: "p3",  g: "punk", band: "The Clash", title: "Should I Stay or Should I Go", year: 1982, album: "Combat Rock", tier: 1 },
+    { id: "p4",  g: "punk", band: "Sex Pistols", title: "Anarchy in the U.K.", year: 1977, album: "Never Mind the Bollocks", tier: 1 },
+    { id: "p5",  g: "punk", band: "Joy Division", title: "Love Will Tear Us Apart", year: 1980, album: "Single", tier: 1 },
+    { id: "p6",  g: "punk", band: "The Cure", title: "Boys Don't Cry", year: 1979, album: "Three Imaginary Boys", tier: 1 },
+    { id: "p7",  g: "punk", band: "Green Day", title: "Basket Case", year: 1994, album: "Dookie", tier: 1 },
+    { id: "p8",  g: "punk", band: "The Offspring", title: "Self Esteem", year: 1994, album: "Smash", tier: 1 },
+    { id: "p9",  g: "punk", band: "Bad Religion", title: "American Jesus", year: 1993, album: "Recipe for Hate", tier: 1 },
+    { id: "p10", g: "punk", band: "Misfits", title: "Last Caress", year: 1980, album: "Beware", tier: 1 },
+    { id: "p11", g: "punk", band: "Dead Kennedys", title: "Holiday in Cambodia", year: 1980, album: "Fresh Fruit for Rotting Vegetables", tier: 1 },
+    { id: "p12", g: "punk", band: "Iggy and the Stooges", title: "Search and Destroy", year: 1973, album: "Raw Power", tier: 1 },
+    { id: "p13", g: "punk", band: "Blink-182", title: "All the Small Things", year: 1999, album: "Enema of the State", tier: 1 },
 
     // Grunge, Stoner & Alternativo 90s
-    { id: "g1",  g: "grunge", band: "Nirvana", title: "Smells Like Teen Spirit", year: 1991, album: "Nevermind" },
-    { id: "g2",  g: "grunge", band: "Nirvana", title: "Come As You Are", year: 1991, album: "Nevermind" },
-    { id: "g3",  g: "grunge", band: "Pearl Jam", title: "Alive", year: 1991, album: "Ten" },
-    { id: "g4",  g: "grunge", band: "Pearl Jam", title: "Even Flow", year: 1991, album: "Ten" },
-    { id: "g5",  g: "grunge", band: "Soundgarden", title: "Black Hole Sun", year: 1994, album: "Superunknown" },
-    { id: "g6",  g: "grunge", band: "Alice in Chains", title: "Man in the Box", year: 1990, album: "Facelift" },
-    { id: "g7",  g: "grunge", band: "Alice in Chains", title: "Would?", year: 1992, album: "Dirt" },
-    { id: "g8",  g: "grunge", band: "Stone Temple Pilots", title: "Plush", year: 1992, album: "Core" },
-    { id: "g9",  g: "grunge", band: "Queens of the Stone Age", title: "No One Knows", year: 2002, album: "Songs for the Deaf" },
-    { id: "g10", g: "grunge", band: "Kyuss", title: "Green Machine", year: 1992, album: "Blues for the Red Sun" },
-    { id: "g11", g: "grunge", band: "Smashing Pumpkins", title: "1979", year: 1995, album: "Mellon Collie" },
-    { id: "g12", g: "grunge", band: "Foo Fighters", title: "Everlong", year: 1997, album: "The Colour and the Shape" },
-    { id: "g13", g: "grunge", band: "The White Stripes", title: "Seven Nation Army", year: 2003, album: "Elephant" },
+    { id: "g1",  g: "grunge", band: "Nirvana", title: "Smells Like Teen Spirit", year: 1991, album: "Nevermind", tier: 1 },
+    { id: "g2",  g: "grunge", band: "Nirvana", title: "Come As You Are", year: 1991, album: "Nevermind", tier: 1 },
+    { id: "g3",  g: "grunge", band: "Pearl Jam", title: "Alive", year: 1991, album: "Ten", tier: 1 },
+    { id: "g4",  g: "grunge", band: "Pearl Jam", title: "Even Flow", year: 1991, album: "Ten", tier: 1 },
+    { id: "g5",  g: "grunge", band: "Soundgarden", title: "Black Hole Sun", year: 1994, album: "Superunknown", tier: 1 },
+    { id: "g6",  g: "grunge", band: "Alice in Chains", title: "Man in the Box", year: 1990, album: "Facelift", tier: 1 },
+    { id: "g7",  g: "grunge", band: "Alice in Chains", title: "Would?", year: 1992, album: "Dirt", tier: 1 },
+    { id: "g8",  g: "grunge", band: "Stone Temple Pilots", title: "Plush", year: 1992, album: "Core", tier: 1 },
+    { id: "g9",  g: "grunge", band: "Queens of the Stone Age", title: "No One Knows", year: 2002, album: "Songs for the Deaf", tier: 1 },
+    { id: "g10", g: "grunge", band: "Kyuss", title: "Green Machine", year: 1992, album: "Blues for the Red Sun", tier: 1 },
+    { id: "g11", g: "grunge", band: "Smashing Pumpkins", title: "1979", year: 1995, album: "Mellon Collie", tier: 1 },
+    { id: "g12", g: "grunge", band: "Foo Fighters", title: "Everlong", year: 1997, album: "The Colour and the Shape", tier: 1 },
+    { id: "g13", g: "grunge", band: "The White Stripes", title: "Seven Nation Army", year: 2003, album: "Elephant", tier: 1 },
 
     // Prog, Nu-Metal & Moderno
-    { id: "n1",  g: "prog", band: "Rush", title: "Tom Sawyer", year: 1981, album: "Moving Pictures" },
-    { id: "n2",  g: "prog", band: "Tool", title: "Schism", year: 2001, album: "Lateralus" },
-    { id: "n3",  g: "prog", band: "Dream Theater", title: "Pull Me Under", year: 1992, album: "Images and Words" },
-    { id: "n4",  g: "prog", band: "Rage Against the Machine", title: "Killing in the Name", year: 1992, album: "Rage Against the Machine" },
-    { id: "n5",  g: "prog", band: "System of a Down", title: "Chop Suey!", year: 2001, album: "Toxicity" },
-    { id: "n6",  g: "prog", band: "System of a Down", title: "Toxicity", year: 2001, album: "Toxicity" },
-    { id: "n7",  g: "prog", band: "Linkin Park", title: "In the End", year: 2000, album: "Hybrid Theory" },
-    { id: "n8",  g: "prog", band: "Slipknot", title: "Duality", year: 2004, album: "Vol. 3" },
-    { id: "n9",  g: "prog", band: "Korn", title: "Freak on a Leash", year: 1998, album: "Follow the Leader" },
-    { id: "n10", g: "prog", band: "Deftones", title: "My Own Summer", year: 1997, album: "Around the Fur" },
-    { id: "n11", g: "prog", band: "Muse", title: "Plug In Baby", year: 2001, album: "Origin of Symmetry" },
-    { id: "n12", g: "prog", band: "Rammstein", title: "Du Hast", year: 1997, album: "Sehnsucht" },
-    { id: "n13", g: "prog", band: "Mastodon", title: "Blood and Thunder", year: 2004, album: "Leviathan" },
+    { id: "n1",  g: "prog", band: "Rush", title: "Tom Sawyer", year: 1981, album: "Moving Pictures", tier: 1 },
+    { id: "n2",  g: "prog", band: "Tool", title: "Schism", year: 2001, album: "Lateralus", tier: 1 },
+    { id: "n3",  g: "prog", band: "Dream Theater", title: "Pull Me Under", year: 1992, album: "Images and Words", tier: 1 },
+    { id: "n4",  g: "prog", band: "Rage Against the Machine", title: "Killing in the Name", year: 1992, album: "Rage Against the Machine", tier: 1 },
+    { id: "n5",  g: "prog", band: "System of a Down", title: "Chop Suey!", year: 2001, album: "Toxicity", tier: 1 },
+    { id: "n6",  g: "prog", band: "System of a Down", title: "Toxicity", year: 2001, album: "Toxicity", tier: 1 },
+    { id: "n7",  g: "prog", band: "Linkin Park", title: "In the End", year: 2000, album: "Hybrid Theory", tier: 1 },
+    { id: "n8",  g: "prog", band: "Slipknot", title: "Duality", year: 2004, album: "Vol. 3", tier: 1 },
+    { id: "n9",  g: "prog", band: "Korn", title: "Freak on a Leash", year: 1998, album: "Follow the Leader", tier: 1 },
+    { id: "n10", g: "prog", band: "Deftones", title: "My Own Summer", year: 1997, album: "Around the Fur", tier: 1 },
+    { id: "n11", g: "prog", band: "Muse", title: "Plug In Baby", year: 2001, album: "Origin of Symmetry", tier: 1 },
+    { id: "n12", g: "prog", band: "Rammstein", title: "Du Hast", year: 1997, album: "Sehnsucht", tier: 1 },
+    { id: "n13", g: "prog", band: "Mastodon", title: "Blood and Thunder", year: 2004, album: "Leviathan", tier: 1 },
 
     // Rock & Metal en Español
-    { id: "e1",  g: "espanol", band: "Extremoduro", title: "So Payaso", year: 1996, album: "Agila" },
-    { id: "e2",  g: "espanol", band: "Extremoduro", title: "Standby", year: 2002, album: "Yo, minoría absoluta" },
-    { id: "e3",  g: "espanol", band: "Héroes del Silencio", title: "Entre dos tierras", year: 1990, album: "Senderos de traición" },
-    { id: "e4",  g: "espanol", band: "Barón Rojo", title: "Resistiré", year: 1982, album: "Volumen brutal" },
-    { id: "e5",  g: "espanol", band: "Barón Rojo", title: "Los rockeros van al infierno", year: 1982, album: "Volumen brutal" },
-    { id: "e6",  g: "espanol", band: "Platero y Tú", title: "El roce de tu cuerpo", year: 1992, album: "Muy deficiente" },
-    { id: "e7",  g: "espanol", band: "Marea", title: "Corazón de mimbre", year: 2002, album: "Besos de perro" },
-    { id: "e8",  g: "espanol", band: "Mägo de Oz", title: "Fiesta Pagana", year: 2000, album: "Finisterra" },
-    { id: "e9",  g: "espanol", band: "Soda Stereo", title: "De música ligera", year: 1990, album: "Canción animal" },
-    { id: "e10", g: "espanol", band: "Ángeles del Infierno", title: "Maldito sea tu nombre", year: 1984, album: "Pacto con el diablo" },
-    { id: "e11", g: "espanol", band: "Loquillo y Trogloditas", title: "Cadillac Solitario", year: 1983, album: "El ritmo del garaje" },
-    { id: "e12", g: "espanol", band: "Saratoga", title: "Perro Traidor", year: 2000, album: "Vientos de guerra" },
-    { id: "e13", g: "espanol", band: "Barricada", title: "En blanco y negro", year: 1991, album: "Por instinto" }
+    { id: "e1",  g: "espanol", band: "Extremoduro", title: "So Payaso", year: 1996, album: "Agila", tier: 1 },
+    { id: "e2",  g: "espanol", band: "Extremoduro", title: "Standby", year: 2002, album: "Yo, minoría absoluta", tier: 1 },
+    { id: "e3",  g: "espanol", band: "Héroes del Silencio", title: "Entre dos tierras", year: 1990, album: "Senderos de traición", tier: 1 },
+    { id: "e4",  g: "espanol", band: "Barón Rojo", title: "Resistiré", year: 1982, album: "Volumen brutal", tier: 1 },
+    { id: "e5",  g: "espanol", band: "Barón Rojo", title: "Los rockeros van al infierno", year: 1982, album: "Volumen brutal", tier: 1 },
+    { id: "e6",  g: "espanol", band: "Platero y Tú", title: "El roce de tu cuerpo", year: 1992, album: "Muy deficiente", tier: 1 },
+    { id: "e7",  g: "espanol", band: "Marea", title: "Corazón de mimbre", year: 2002, album: "Besos de perro", tier: 1 },
+    { id: "e8",  g: "espanol", band: "Mägo de Oz", title: "Fiesta Pagana", year: 2000, album: "Finisterra", tier: 1 },
+    { id: "e9",  g: "espanol", band: "Soda Stereo", title: "De música ligera", year: 1990, album: "Canción animal", tier: 1 },
+    { id: "e10", g: "espanol", band: "Ángeles del Infierno", title: "Maldito sea tu nombre", year: 1984, album: "Pacto con el diablo", tier: 1 },
+    { id: "e11", g: "espanol", band: "Loquillo y Trogloditas", title: "Cadillac Solitario", year: 1983, album: "El ritmo del garaje", tier: 1 },
+    { id: "e12", g: "espanol", band: "Saratoga", title: "Perro Traidor", year: 2000, album: "Vientos de guerra", tier: 1 },
+    { id: "e13", g: "espanol", band: "Barricada", title: "En blanco y negro", year: 1991, album: "Por instinto", tier: 1 }
   ];
 
-  /* ==================== 3. 16 RIFFS DISTORSIONADOS (100 % OFFLINE) ==================== */
+  let SONGS = [...BASE_SONGS];
+
+  function mergeCatalog(extraSongs) {
+    if (!Array.isArray(extraSongs) || !extraSongs.length) return;
+    const seen = new Set(SONGS.map((s) => `${s.g}::${s.band.toLowerCase()}::${s.title.toLowerCase()}`));
+    const merged = [...SONGS];
+    for (const s of extraSongs) {
+      if (!s || !s.g || !s.band || !s.title || !GENRE_MAP[s.g]) continue;
+      const key = `${s.g}::${String(s.band).toLowerCase()}::${String(s.title).toLowerCase()}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push({
+        id: String(s.id || `ext_${merged.length}`),
+        g: s.g,
+        band: String(s.band),
+        title: String(s.title),
+        year: Number(s.year) || 1990,
+        album: String(s.album || "Catálogo"),
+        tier: Number(s.tier) || 2
+      });
+    }
+    SONGS = merged;
+  }
+
+  async function loadExternalCatalog() {
+    try {
+      const res = await fetch("./catalog.json?v=0.3.0", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      const list = Array.isArray(data) ? data : data?.songs;
+      if (Array.isArray(list)) {
+        mergeCatalog(list);
+      }
+    } catch {
+      // En file:// o sin red se mantiene BASE_SONGS sin errores
+    }
+  }
+
+  /* ==================== 3. RIFFS DISTORSIONADOS (100 % OFFLINE) ==================== */
 
   const RIFFS = [
     {
@@ -309,9 +348,7 @@
   function saveState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // Ignorar si almacenamiento lleno
-    }
+    } catch {}
   }
 
   /* ==================== 6. MOTOR DE AUDIO HÍBRIDO ==================== */
@@ -458,9 +495,10 @@
     }, Math.ceil(totalDur * 1000) + 120);
   }
 
-  // Consulta de preview oficial de 30s vía JSONP (sin bloqueos CORS en PC, Android ni iPhone)
   function fetchItunesPreview(song) {
-    if (itunesCache.has(song.id)) return Promise.resolve(itunesCache.get(song.id));
+    const cleanTitle = String(song.title).replace(/\s*\(Sesión \d+\)$/i, "");
+    const cacheKey = `${song.band}::${cleanTitle}`;
+    if (itunesCache.has(cacheKey)) return Promise.resolve(itunesCache.get(cacheKey));
     return new Promise((resolve) => {
       const cbName = "distorsionItunesCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
       const script = document.createElement("script");
@@ -471,7 +509,7 @@
         settled = true;
         delete window[cbName];
         if (script.parentNode) script.parentNode.removeChild(script);
-        itunesCache.set(song.id, val);
+        itunesCache.set(cacheKey, val);
         resolve(val);
       };
 
@@ -488,7 +526,7 @@
         finish(null);
       };
 
-      const term = encodeURIComponent(`${song.band} ${song.title}`);
+      const term = encodeURIComponent(`${song.band} ${cleanTitle}`);
       script.src = `https://itunes.apple.com/search?term=${term}&entity=song&limit=5&callback=${cbName}`;
       document.head.appendChild(script);
     });
@@ -561,6 +599,19 @@
     return a;
   }
 
+  function pickWeightedSong(pool, rng, usedIds, prefix = "v_") {
+    const fresh = pool.filter((s) => !usedIds.has(prefix + s.id));
+    const candidates = fresh.length ? fresh : pool;
+    const weighted = [];
+    for (const s of candidates) {
+      const weight = s.tier === 1 ? 4 : s.tier === 2 ? 2 : 1;
+      for (let w = 0; w < weight; w++) weighted.push(s);
+    }
+    const chosen = weighted[Math.floor(rng() * weighted.length)] || candidates[0];
+    usedIds.add(prefix + chosen.id);
+    return chosen;
+  }
+
   function uniqueBands(songs) {
     return [...new Set(songs.map((s) => s.band))];
   }
@@ -581,7 +632,7 @@
         usedIds.add(riff.id);
         const correctLabel = `${riff.band} — ${riff.title}`;
         const distractors = shuffle(
-          SONGS.filter((s) => s.band !== riff.band && (genreFilter ? s.g === genreFilter : true)),
+          BASE_SONGS.filter((s) => s.band !== riff.band && (genreFilter ? s.g === genreFilter : true)),
           rng
         )
           .slice(0, 3)
@@ -605,9 +656,7 @@
     }
 
     if (pickedType === "vinilo" && state.audioMode === "hybrid") {
-      const fresh = songsPool.filter((s) => !usedIds.has("v_" + s.id));
-      const song = (fresh.length ? fresh : songsPool)[Math.floor(rng() * (fresh.length || songsPool.length))];
-      usedIds.add("v_" + song.id);
+      const song = pickWeightedSong(songsPool, rng, usedIds, "v_");
       const askGenre = !genreFilter && rng() < 0.35;
 
       if (askGenre) {
@@ -779,7 +828,7 @@
     $("game-arena").classList.add("hidden");
     $("game-results").classList.add("hidden");
     $("festival-best").textContent = `${state.festivalBest} pts`;
-    $("audio-mode-pill").textContent = state.audioMode === "hybrid" ? "Híbrido 🎸" : "Solo Offline 🔌";
+    $("audio-mode-pill").textContent = state.audioMode === "hybrid" ? `Híbrido · ${SONGS.length} temas` : "Solo Offline 🔌";
     $("header-streak").textContent = String(state.bestStreak);
   }
 
@@ -1423,7 +1472,7 @@
 
   /* ==================== 13. ARRANQUE ==================== */
 
-  function init() {
+  async function init() {
     const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
     applyTheme(savedTheme);
     bindEvents();
@@ -1431,6 +1480,9 @@
     renderGenreGrid();
     renderDailyView();
     renderAdnView();
+
+    await loadExternalCatalog();
+    showPlayMenu();
   }
 
   document.addEventListener("DOMContentLoaded", init);
